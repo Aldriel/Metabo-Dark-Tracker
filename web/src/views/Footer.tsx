@@ -1,74 +1,54 @@
-/*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+﻿/** Languages in which the footer can be displayed. */
+export type FooterLanguage = 'fr' | 'en';
 
-import type { Lang } from '../model/preferences';
-
-const EMAIL = 'contact@maximeethier.com';
-const KOFI_URL = 'https://ko-fi.com/K1S228CL7A';
+const EMAIL = 'support@metabolix.ca';
+/** Licence text, published next to the application by the build (see vite.config.ts). */
 const LICENSE_URL = `${import.meta.env.BASE_URL}LICENSE.txt`;
 
 const TEXTS = {
   fr: {
-    author: '© 2026 Maxime Ethier – Consultant en bio-informatique',
-    website: 'https://www.maximeethier.com',
+    author: '© 2026 Metabolix',
+    website: 'https://metabolix.ca',
     license: 'Licence Apache 2.0',
-    availability: 'Disponible pour des contrats ou un emploi en bio-informatique.',
-    kofi: 'Soutenez-moi sur Ko-fi',
-    kofiTitle: 'Soutenir le développement de cette application par un don sur Ko-fi',
+    licenseTitle: 'Lire la licence sous laquelle cette application est distribuée',
+    tagline: 'Applications de bio-informatique pour la recherche.',
   },
   en: {
-    author: '© 2026 Maxime Ethier – Biocomputing Consultant',
-    website: 'https://www.maximeethier.com/en',
+    author: '© 2026 Metabolix',
+    website: 'https://metabolix.ca',
     license: 'Apache License 2.0',
     licenseTitle: 'Read the license under which this application is distributed',
-    availability: 'Available for bioinformatics contracts or employment.',
-    kofi: 'Support me on Ko-fi',
-    kofiTitle: 'Support the development of this application with a donation on Ko-fi',
+    tagline: 'Bioinformatics applications for research.',
   },
-} as const;
+} satisfies Record<FooterLanguage, Record<string, string>>;
 
-/** Contact line, the offer of services and the Ko-fi button. */
-export function Footer({ language }: { language: Lang }) {
-  const text = TEXTS[language];
-  const licenseTitle = language === 'fr' ? 'Lire la licence' : TEXTS.en.licenseTitle;
+/**
+ * Discreet footer: licence at the left, then author and support email centred
+ * in the remaining space.
+ */
+export function Footer({ language = 'fr' }: { language?: FooterLanguage }) {
+  const t = TEXTS[language];
   return (
     <footer className="app-footer">
-      <a className="footer-license" href={LICENSE_URL} target="_blank" rel="noreferrer">
-        {text.license}
+      <a
+        className="footer-license"
+        href={LICENSE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={t.licenseTitle}
+      >
+        {t.license}
       </a>
       <div className="footer-main">
-        <div>
-          <a href={text.website} target="_blank" rel="noreferrer">
-            {text.author}
+        <div className="footer-author">
+          <a href={t.website} target="_blank" rel="noopener noreferrer">
+            {t.author}
           </a>
           <span aria-hidden="true"> · </span>
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         </div>
-        <div>{text.availability}</div>
-        <a
-          className="kofi-button"
-          href={KOFI_URL}
-          target="_blank"
-          rel="noreferrer"
-          title={language === 'fr' ? TEXTS.fr.kofiTitle : text.kofiTitle}
-        >
-          {text.kofi}
-        </a>
+        <div className="footer-tagline">{t.tagline}</div>
       </div>
-      <span className="visually-hidden">{licenseTitle}</span>
     </footer>
   );
 }

@@ -21,6 +21,6 @@ class MessagesTest {
         assertEquals("!missing!", english.get("missing"));
         assertEquals(english.get("help.title"), english.read("missing.txt"));
         assertTrue(AppInfo.version().contains("0.1.0"));
-        assertEquals("contact@maximeethier.com", AppInfo.CONTACT_EMAIL);
+        assertEquals("support@metabolix.ca", AppInfo.CONTACT_EMAIL);
     }
 }

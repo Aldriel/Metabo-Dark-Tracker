@@ -138,6 +138,6 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Apply' }));
     expect(screen.getByText('Open a file first.')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Ko-fi/ })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'contact@maximeethier.com' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'support@metabolix.ca' })).toBeTruthy();
   });
 });

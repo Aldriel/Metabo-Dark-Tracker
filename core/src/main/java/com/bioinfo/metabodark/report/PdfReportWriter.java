@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -110,8 +110,7 @@ public final class PdfReportWriter {
             lines.add(row.scan() + "  " + name + "  " + row.evidence() + "  " + row.formula());
             shownRows++;
         }
-        lines.add("Maxime Ethier - contact@maximeethier.com - https://www.maximeethier.com");
-        lines.add("https://ko-fi.com/K1S228CL7A");
+        lines.add("Metabolix - support@metabolix.ca - https://metabolix.ca");
         return lines;
     }
 
