@@ -27,17 +27,17 @@ public final class AppInfo {
     /** Application name. */
     public static final String NAME = "Metabo-Dark Tracker";
 
+    /** Author / publisher of the application. */
+    public static final String AUTHOR = "Metabolix";
+
     /** Contact address. */
-    public static final String CONTACT_EMAIL = "contact@maximeethier.com";
+    public static final String CONTACT_EMAIL = "support@metabolix.ca";
 
-    /** Personal site, French pages. */
-    public static final String WEBSITE_FR = "https://www.maximeethier.com";
+    /** Publisher website. */
+    public static final String WEBSITE_FR = "https://metabolix.ca";
 
-    /** Personal site, English pages. */
-    public static final String WEBSITE_EN = "https://www.maximeethier.com/en";
-
-    /** Ko-fi page. The button does not load a script from Ko-fi. */
-    public static final String KOFI = "https://ko-fi.com/K1S228CL7A";
+    /** Publisher website (English). */
+    public static final String WEBSITE_EN = "https://metabolix.ca";
 
     private static final String VERSION = readVersion();
 

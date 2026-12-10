@@ -90,10 +90,9 @@ class MainWindowTest {
                     String author =
                             ((javafx.scene.control.Labeled) stage.getScene().lookup("#author"))
                                     .getText();
-                    assertTrue(author.contains("Biocomputing"));
+                    assertTrue(author.contains("Metabolix"));
                     controller.view.largerItem.fire();
                     assertTrue(controller.root().getStyle().contains("14px"));
-                    controller.view.kofiButton.fire();
                     controller.view.websiteButton.fire();
                     controller.view.guideItem.fire();
                     assertTrue(stage.getScene().lookup("#helpText").isVisible());
@@ -135,7 +134,6 @@ class MainWindowTest {
                     assertEquals("1.5000", MainController.number(1.5));
                 });
         assertTrue(quit[0]);
-        assertEquals(AppInfo.KOFI, urls.get(0));
         assertTrue(urls.contains(AppInfo.WEBSITE_EN));
         assertTrue(urls.contains(AppInfo.WEBSITE_FR));
         assertTrue(texts.get(0).contains("scan"));

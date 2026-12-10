@@ -74,7 +74,6 @@ public final class MainView {
     final TableColumn<Annotation, String> cosineColumn = new TableColumn<>();
     final TextArea help = new TextArea();
     final Label status = new Label();
-    final Button kofiButton = new Button();
     final Button websiteButton = new Button();
     final Label availability = new Label();
     final Label author = new Label();
@@ -116,7 +115,6 @@ public final class MainView {
         reportTitle.setId("reportTitle");
         reportButton.setId("reportButton");
         exampleItem.setId("exampleItem");
-        kofiButton.setId("kofiButton");
         websiteButton.setId("websiteButton");
         author.setId("author");
         email.setId("email");
@@ -143,7 +141,7 @@ public final class MainView {
     }
 
     private VBox footer() {
-        HBox box = new HBox(12, author, email, websiteButton, availability, kofiButton);
+        HBox box = new HBox(12, author, email, websiteButton, availability);
         box.setPadding(new Insets(8, 12, 8, 12));
         box.getStyleClass().add("footer");
         return new VBox(status, box);
