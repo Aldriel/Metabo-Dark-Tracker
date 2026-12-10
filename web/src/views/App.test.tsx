@@ -137,7 +137,9 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Open the simulated plasma' }));
     await user.click(screen.getByRole('button', { name: 'Apply' }));
     expect(screen.getByText('Open a file first.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Ko-fi/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Metabolix/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'support@metabolix.ca' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Ko-fi/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'contact@maximeethier.com' })).toBeNull();
   });
 });

@@ -115,8 +115,10 @@ test('the simulated plasma can be annotated', async ({ page, locale }) => {
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: w.pdf }).click();
   expect((await download).suggestedFilename()).toContain('.pdf');
-  await expect(page.getByRole('link', { name: /Ko-fi/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Metabolix/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'support@metabolix.ca' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ko-fi/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'contact@maximeethier.com' })).toHaveCount(0);
 });
 
 test('each strategy appears in the simulated plasma', async ({ page, locale }) => {
