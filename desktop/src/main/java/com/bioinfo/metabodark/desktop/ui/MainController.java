@@ -104,7 +104,8 @@ public final class MainController {
                     model.resetFont();
                     refresh();
                 });
-        view.guideItem.setOnAction(event -> toggleHelp());        view.websiteButton.setOnAction(event -> openUrl.accept(website()));
+        view.guideItem.setOnAction(event -> toggleHelp());
+        view.websiteButton.setOnAction(event -> openUrl.accept(website()));
         view.applyButton.setOnAction(event -> apply());
         view.tolerance.setOnAction(event -> apply());
         view.cosine.setOnAction(event -> apply());
@@ -251,7 +252,8 @@ public final class MainController {
         view.cosineColumn.setText(text.get("column.cosine"));
         view.author.setText(text.get("footer.author"));
         view.email.setText(AppInfo.CONTACT_EMAIL);
-        view.availability.setText(text.get("footer.availability"));        view.websiteButton.setText(text.get("footer.website"));
+        view.availability.setText(text.get("footer.availability"));
+        view.websiteButton.setText(text.get("footer.website"));
         view.tolerance.setText(Double.toString(model.settings().mzToleranceDa()));
         view.cosine.setText(Double.toString(model.settings().cosineMinimum()));
         view.queryPublic.setSelected(model.settings().queryPublic());
