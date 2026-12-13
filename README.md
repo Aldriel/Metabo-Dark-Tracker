@@ -126,8 +126,8 @@ cd web; npm ci; npm run dev              # http://localhost:5177
   mzML/mzXML, fichiers piégés XXE et bombes gzip, contrat de l'API REST, bureau JavaFX), 81 tests
   Vitest et 18 parcours Playwright (9 scénarios en français et en anglais, dont un pesticide
   mesuré reconnu dans MassBank).
-- Une vérification quotidienne (`.github/workflows/monitor.yml`) rejoue le parcours d'un visiteur
-  sur le site en ligne, en français et en anglais.
+- Une vérification quotidienne (`.github/workflows/monitor.yml`) contrôle le site en ligne de
+  l'extérieur : son serveur répond, et le verrou Metabolix n'ouvre l'application qu'à un compte.
 
 ```powershell
 .\mvnw verify
