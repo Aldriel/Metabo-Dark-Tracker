@@ -142,4 +142,45 @@ describe('App', () => {
     expect(screen.queryByRole('link', { name: /Ko-fi/ })).toBeNull();
     expect(screen.queryByRole('link', { name: 'contact@maximeethier.com' })).toBeNull();
   });
+
+  it('shows a named spectrum that has no public page', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          ...workspace,
+          analysis: {
+            ...workspace.analysis!,
+            annotations: [
+              {
+                scan: 3,
+                retentionSeconds: 12,
+                precursorMz: 200.1,
+                name: 'LPC 18:1',
+                family: 'GLYCEROPHOSPHOCHOLINES',
+                kind: 'LIBRARY',
+                cosine: 0.88,
+                evidence: 'MATCH',
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Open the simulated plasma' }));
+    expect(screen.getByRole('cell', { name: 'LPC 18:1' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'LPC 18:1' })).toBeNull();
+  });
+
+  it('shows the request error when applying the settings fails', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Open the simulated plasma' }));
+    expect(screen.getByRole('cell', { name: 'Phenylalanine' })).toBeTruthy();
+    mode = 'throw';
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(screen.getByText('The request failed.')).toBeTruthy();
+  });
 });

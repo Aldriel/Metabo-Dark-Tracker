@@ -25,6 +25,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.nio.ByteOrder;
+import java.util.Arrays;
+import java.util.Base64;
 
 /** The base64 peak arrays of mzML and mzXML. */
 class PeakDecoderTest {
@@ -85,5 +87,27 @@ class PeakDecoderTest {
         assertThrows(
                 ParseException.class,
                 () -> PeakDecoder.decode(plain, true, ByteOrder.LITTLE_ENDIAN, true));
+    }
+
+    @Test
+    void textThatIsNotBase64IsRejected() {
+        ParseException error =
+                assertThrows(
+                        ParseException.class,
+                        () -> PeakDecoder.decode("A", true, ByteOrder.LITTLE_ENDIAN, false));
+        assertEquals(ParseException.Code.BAD_BINARY, error.code());
+    }
+
+    @Test
+    void aTruncatedZlibStreamStillYieldsTheInflatedBytes() {
+        String full = PeakDecoder.encode(PEAKS, true, ByteOrder.LITTLE_ENDIAN, true);
+        byte[] compressed = Base64.getDecoder().decode(full);
+        byte[] truncated = Arrays.copyOf(compressed, compressed.length - 1);
+        String cut = Base64.getEncoder().encodeToString(truncated);
+        double[] decoded = PeakDecoder.decode(cut, true, ByteOrder.LITTLE_ENDIAN, true);
+        assertEquals(PEAKS.length, decoded.length);
+        for (int i = 0; i < PEAKS.length; i++) {
+            assertEquals(PEAKS[i], decoded[i], 1e-12);
+        }
     }
 }

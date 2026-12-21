@@ -121,9 +121,9 @@ cd web; npm ci; npm run dev              # http://localhost:5177
   Prettier.
 - Checkstyle, ESLint et l'intégration continue GitHub (`.github/workflows/ci.yml`).
 - JaCoCo et Vitest exigent **95 % des lignes** et **90 % des branches**.
-- **268 tests automatisés** : 169 tests JUnit (masses exactes vérifiées contre une table IUPAC
+- **288 tests automatisés** : 187 tests JUnit (masses exactes vérifiées contre une table IUPAC
   indépendante, qualité des 20 000 spectres MassBank, cosinus, pertes neutres, formules, lecture
-  mzML/mzXML, fichiers piégés XXE et bombes gzip, contrat de l'API REST, bureau JavaFX), 81 tests
+  mzML/mzXML, fichiers piégés XXE et bombes gzip, contrat de l'API REST, bureau JavaFX), 83 tests
   Vitest et 18 parcours Playwright (9 scénarios en français et en anglais, dont un pesticide
   mesuré reconnu dans MassBank).
 - Une vérification quotidienne (`.github/workflows/monitor.yml`) contrôle le site en ligne de

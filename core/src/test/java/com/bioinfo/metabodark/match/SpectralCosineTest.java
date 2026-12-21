@@ -129,4 +129,19 @@ class SpectralCosineTest {
         double[] intensity = {1, 1, 1};
         assertTrue(SpectralCosine.score(mz, intensity, mz, intensity, 0.5).value() <= 1);
     }
+
+    @Test
+    void aFloatingPointCosineAboveOneIsClamped() {
+        // These intensities make the unclamped cosine 1.0000000000000002.
+        double[] mz = {100};
+        SpectralCosine.Score score =
+                SpectralCosine.score(
+                        mz,
+                        new double[] {937.0821488959697},
+                        mz,
+                        new double[] {840.726060508772},
+                        0.02);
+        assertEquals(1, score.value());
+        assertEquals(1, score.matched());
+    }
 }
