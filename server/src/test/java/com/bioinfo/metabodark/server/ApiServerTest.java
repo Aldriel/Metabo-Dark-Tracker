@@ -27,6 +27,7 @@ import com.sun.net.httpserver.HttpServer;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -35,6 +36,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Map;
 
 class ApiServerTest {
 
@@ -180,6 +182,24 @@ class ApiServerTest {
             assertEquals(
                     200,
                     send(client, root, "GET", "/api/workspaces/" + id + "/report?%20", null, null));
+            assertEquals(
+                    200,
+                    send(
+                            client,
+                            root,
+                            "GET",
+                            "/api/workspaces/" + id + "/report?",
+                            null,
+                            null));
+            assertEquals(
+                    404,
+                    send(
+                            client,
+                            root,
+                            "POST",
+                            "/api/workspaces/" + id + "/report",
+                            "application/json",
+                            "{}"));
             String empty = idIn(client, root, "{}");
             assertEquals(
                     400,
@@ -237,6 +257,18 @@ class ApiServerTest {
             builder.method(method, HttpRequest.BodyPublishers.ofString(body));
         }
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString()).statusCode();
+    }
+
+    @Test
+    void aBlankQueryStringYieldsNoParameters() throws Exception {
+        Method query = ApiHandler.class.getDeclaredMethod("query", String.class);
+        query.setAccessible(true);
+        assertTrue(((Map<?, ?>) query.invoke(null, new Object[] {null})).isEmpty());
+        assertTrue(((Map<?, ?>) query.invoke(null, "")).isEmpty());
+        assertTrue(((Map<?, ?>) query.invoke(null, "   ")).isEmpty());
+        Map<?, ?> values = (Map<?, ?>) query.invoke(null, "language=fr&title");
+        assertEquals("fr", values.get("language"));
+        assertEquals("", values.get("title"));
     }
 
     @Test

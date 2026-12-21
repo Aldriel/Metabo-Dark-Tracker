@@ -21,8 +21,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bioinfo.metabodark.example.SimulatedStudy;
 import com.bioinfo.metabodark.model.AnalysisSettings;
+import com.bioinfo.metabodark.model.AnalysisStatus;
+import com.bioinfo.metabodark.model.AnnotationKind;
+import com.bioinfo.metabodark.model.ChemicalFamily;
+import com.bioinfo.metabodark.model.FileFormat;
 import com.bioinfo.metabodark.model.Language;
+import com.bioinfo.metabodark.model.Polarity;
 import com.bioinfo.metabodark.service.Analysis;
+import com.bioinfo.metabodark.service.Annotation;
 import com.bioinfo.metabodark.service.MetaboService;
 
 import org.junit.jupiter.api.Test;
@@ -30,6 +36,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 /** The tab-separated table and the PDF report of the simulated plasma. */
@@ -101,6 +108,51 @@ class ReportWritersTest {
     void charactersHelveticaCannotDrawAreReplaced() {
         assertEquals("a?b c", PdfReportWriter.encodable("a\u2603b\tc"));
         assertEquals("", PdfReportWriter.encodable(null));
+        assertEquals("a b", PdfReportWriter.encodable("a\rb"));
+    }
+
+    @Test
+    void rowsAfterTheThirtiethAreOmittedFromTheReport() {
+        List<Annotation> rows = new ArrayList<>();
+        for (int i = 0; i < 31; i++) {
+            rows.add(
+                    new Annotation(
+                            i,
+                            1,
+                            100,
+                            1,
+                            Polarity.POSITIVE,
+                            AnnotationKind.DARK,
+                            i == 0 ? "" : "Name" + i,
+                            "",
+                            ChemicalFamily.UNCLASSIFIED,
+                            "DARK",
+                            0,
+                            0,
+                            "",
+                            "",
+                            "",
+                            List.of()));
+        }
+        Analysis analysis =
+                new Analysis(
+                        "wide.mzML",
+                        FileFormat.MZML,
+                        false,
+                        AnalysisStatus.OK,
+                        0,
+                        31,
+                        0,
+                        0,
+                        31,
+                        AnalysisSettings.defaults(),
+                        rows);
+        List<String> english = PdfReportWriter.lines(analysis, Language.EN, "Wide");
+        List<String> french = PdfReportWriter.lines(analysis, Language.FR, "Large");
+        assertTrue(english.contains("Further rows omitted."));
+        assertTrue(french.contains("Lignes suivantes omises."));
+        assertTrue(english.stream().anyMatch(line -> line.contains("UNCLASSIFIED")));
+        assertTrue(PdfReportWriter.write(analysis, Language.EN, "Wide").length > 100);
     }
 
     private static String table() {

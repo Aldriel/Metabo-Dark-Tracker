@@ -32,5 +32,7 @@ class ReaderDetailsTest {
         assertEquals(Polarity.UNKNOWN, SpectrumReader.polarity("other"));
         assertEquals(Polarity.POSITIVE, SpectrumReader.polarity("Positive"));
         assertEquals(Polarity.NEGATIVE, SpectrumReader.polarity("neg"));
+        assertEquals(45, SpectrumReader.retentionSeconds("PT45S"), 0);
+        assertEquals(0, SpectrumReader.retentionSeconds("PT10X"), 0);
     }
 }

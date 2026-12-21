@@ -24,6 +24,7 @@ import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -138,6 +139,35 @@ class MainWindowTest {
         assertTrue(urls.contains(AppInfo.WEBSITE_FR));
         assertTrue(texts.get(0).contains("scan"));
         assertTrue(bytes.get(0).length > 4);
+    }
+
+    @Test
+    void aLanguageEventDuringARefreshDoesNotChangeTheLanguage() throws Exception {
+        Preferences node = Preferences.userRoot().node("metabodark-fill-" + UUID.randomUUID());
+        DesktopModel model = new DesktopModel(new MetaboService(), new UserPreferences(node));
+        model.language(Language.EN);
+        FxThread.run(
+                () -> {
+                    MainController controller =
+                            new MainController(
+                                    model, () -> null, new SilentSaver(), url -> {}, () -> {});
+                    Field filling = MainController.class.getDeclaredField("filling");
+                    filling.setAccessible(true);
+                    filling.setBoolean(controller, true);
+                    controller.view.frenchItem.fire();
+                    controller.view.englishItem.fire();
+                    assertEquals(Language.EN, model.language());
+                    filling.setBoolean(controller, false);
+                });
+    }
+
+    /** Ignores saved files. */
+    private static final class SilentSaver implements DocumentSaver {
+        @Override
+        public void saveText(String suggestedName, String content) {}
+
+        @Override
+        public void saveBytes(String suggestedName, byte[] content) {}
     }
 
     private static void shortcut(javafx.scene.Parent root, KeyCode code, boolean control) {

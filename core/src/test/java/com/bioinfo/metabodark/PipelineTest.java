@@ -262,10 +262,17 @@ class PipelineTest {
         assertEquals(Language.EN, Language.parse(null));
         assertTrue(Polarity.UNKNOWN.compatibleWith(Polarity.NEGATIVE));
         assertFalse(Polarity.POSITIVE.compatibleWith(Polarity.NEGATIVE));
-        CatalogNote note = new CatalogNote(null, "C6", null, "X");
+        CatalogNote note = new CatalogNote(null, null, null, null);
+        assertTrue(note.blank());
+        note = new CatalogNote(null, "C6", null, "X");
         assertEquals("C6; GNPS X", note.summary());
         assertTrue(CatalogNote.empty().blank());
         assertFalse(note.blank());
+        assertFalse(new CatalogNote("T", "", "", "").blank());
+        assertFalse(new CatalogNote("", "F", "", "").blank());
+        assertFalse(new CatalogNote("", "", "C", "").blank());
+        assertFalse(new CatalogNote("", "", "", "G").blank());
+        assertEquals("T", new CatalogNote("T", "", "", "").summary());
         assertEquals("", HttpCatalog.jsonString(null, "a"));
         assertEquals("", HttpCatalog.jsonString("{}", null));
         assertEquals("", HttpCatalog.jsonString("{\"a\"", "a"));
@@ -301,6 +308,31 @@ class PipelineTest {
                                 new double[] {1, 2})
                         .ms2());
         new LibraryEntry(null, null, null, null, 1, null, null, null, new double[] {1});
+        LibraryEntry noIntensity =
+                new LibraryEntry(
+                        "n",
+                        "C",
+                        "K",
+                        "R",
+                        1,
+                        Polarity.POSITIVE,
+                        ChemicalFamily.UNCLASSIFIED,
+                        new double[] {1},
+                        null);
+        assertEquals(0, noIntensity.intensity().length);
+        assertEquals(
+                1,
+                new MsScan(
+                                1,
+                                2,
+                                0,
+                                10,
+                                1,
+                                Polarity.POSITIVE,
+                                new double[] {1},
+                                new double[] {2, 3})
+                        .intensity()
+                        .length);
         assertThrows(IllegalArgumentException.class, () -> new SpectralRun(" ", null, null));
     }
 
@@ -449,6 +481,9 @@ class PipelineTest {
         assertTrue(Polarity.POSITIVE.compatibleWith(Polarity.POSITIVE));
         SpectralRun blank = new SpectralRun(null, FileFormat.MZML, null);
         assertEquals("upload.mzML", blank.fileName());
+        assertEquals(0, new MsScan(1, 2, 0, 10, 1, Polarity.POSITIVE, null, null).mz().length);
+        assertEquals(
+                0, new MsScan(1, 2, 0, 10, 1, Polarity.POSITIVE, null, null).intensity().length);
         assertFalse(
                 new MsScan(1, 2, 0, Double.NaN, 0, Polarity.POSITIVE, new double[0], new double[0])
                         .ms2());

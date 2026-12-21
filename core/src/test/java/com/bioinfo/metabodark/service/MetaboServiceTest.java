@@ -50,6 +50,16 @@ class MetaboServiceTest {
             new MetaboService(ReferenceLibrary.curated(), (entry, scan) -> CatalogNote.empty());
 
     @Test
+    void theDefaultServiceAsksNoPublicDatabaseOfItsOwn() {
+        Analysis analysis =
+                new MetaboService()
+                        .analyze(SimulatedStudy.bytes(), "demo.mzML", PUBLIC, true);
+        assertEquals(AnalysisStatus.OK, analysis.status());
+        assertTrue(analysis.libraryHits() > 0);
+        assertTrue(analysis.annotations().stream().allMatch(row -> row.catalog().isEmpty()));
+    }
+
+    @Test
     void aMassBankSpectrumIsNamedByTheDefaultLibrary() {
         LibraryEntry reference =
                 ReferenceLibrary.massBank().stream()
@@ -141,6 +151,23 @@ class MetaboServiceTest {
         assertEquals(AnnotationKind.FAMILY, row.kind());
         assertEquals(ChemicalFamily.GLYCOSIDES, row.family());
         assertEquals("LOSS_HEXOSE", row.evidence());
+    }
+
+    @Test
+    void aFamilyHitOutsideTheFormulaWindowKeepsAnEmptyFormula() {
+        double precursor = 852.0;
+        Annotation row =
+                only(
+                        spectrum(
+                                "positive",
+                                precursor,
+                                new double[] {precursor - 162.053},
+                                new double[] {100}),
+                        DEFAULTS);
+        assertEquals(AnnotationKind.FAMILY, row.kind());
+        assertEquals(ChemicalFamily.GLYCOSIDES, row.family());
+        assertEquals("", row.formula());
+        assertTrue(row.formulas().isEmpty());
     }
 
     @Test

@@ -78,6 +78,170 @@ class SpectrumReaderTest {
     }
 
     @Test
+    void aZlibMzMlArrayIsDecoded() {
+        double[] mz = {120.0808, 166.0863};
+        double[] intensity = {100, 20};
+        String xml =
+                "<mzML><spectrum>"
+                        + "<cvParam accession=\"MS:1000511\" value=\"2\"/>"
+                        + "<cvParam accession=\"MS:1000130\"/>"
+                        + "<precursor><selectedIon>"
+                        + "<cvParam accession=\"MS:1000744\" value=\"166.0863\"/>"
+                        + "</selectedIon></precursor>"
+                        + zlibArray("MS:1000514", mz)
+                        + zlibArray("MS:1000515", intensity)
+                        + "</spectrum></mzML>";
+        MsScan scan =
+                SpectrumReader.read(xml.getBytes(StandardCharsets.UTF_8), "z.mzML")
+                        .scans()
+                        .getFirst();
+        assertEquals(2, scan.mz().length);
+        assertEquals(120.0808, scan.mz()[0], 1e-6);
+        assertEquals(100, scan.intensity()[0], 1e-6);
+    }
+
+    @Test
+    void aBlankNumericAttributeIsReadAsZero() {
+        String xml =
+                "<mzML><spectrum>"
+                        + "<cvParam accession=\"MS:1000511\"/>"
+                        + "<cvParam accession=\"MS:1000016\"/>"
+                        + "</spectrum></mzML>";
+        MsScan scan =
+                SpectrumReader.read(xml.getBytes(StandardCharsets.UTF_8), "blank.mzML")
+                        .scans()
+                        .getFirst();
+        assertEquals(0, scan.level());
+        assertEquals(0, scan.retentionSeconds(), 0);
+        assertFalse(scan.ms2());
+    }
+
+    @Test
+    void anIndexedMzMlFileAndABareMsRunAreRecognized() {
+        String mzml =
+                "<indexedmzML><mzML><spectrum>"
+                        + "<cvParam accession=\"MS:1000511\" value=\"1\"/>"
+                        + "</spectrum></mzML></indexedmzML>";
+        assertEquals(
+                FileFormat.MZML,
+                SpectrumReader.read(mzml.getBytes(StandardCharsets.UTF_8), "i.mzML").format());
+        String peaks =
+                PeakDecoder.encode(
+                        new double[] {100, 10}, false, ByteOrder.BIG_ENDIAN, false);
+        String run =
+                "<msRun><scan msLevel=\"2\" retentionTime=\"5\" polarity=\"+\">"
+                        + "<precursorMz>150</precursorMz>"
+                        + "<peaks precision=\"32\" byteOrder=\"network\">"
+                        + peaks
+                        + "</peaks></scan></msRun>";
+        SpectralRun parsed =
+                SpectrumReader.read(run.getBytes(StandardCharsets.UTF_8), "run.mzXML");
+        assertEquals(FileFormat.MZXML, parsed.format());
+        assertEquals(150, parsed.scans().getFirst().precursorMz(), 1e-6);
+    }
+
+    @Test
+    void aTruncatedMzXmlDocumentIsRejected() {
+        byte[] bytes = "<mzXML><msRun><scan".getBytes(StandardCharsets.UTF_8);
+        assertEquals(
+                ParseException.Code.NOT_XML,
+                assertThrows(ParseException.class, () -> SpectrumReader.read(bytes, "bad.mzXML"))
+                        .code());
+    }
+
+    @Test
+    void unknownCvParamsAndArrayKindsAreIgnored() {
+        String mz =
+                PeakDecoder.encode(
+                        new double[] {120.0808}, true, ByteOrder.LITTLE_ENDIAN, false);
+        String intensity =
+                PeakDecoder.encode(new double[] {40}, true, ByteOrder.LITTLE_ENDIAN, false);
+        String xml =
+                "<mzML><spectrum>"
+                        + "<cvParam accession=\"MS:1000511\" value=\"2\"/>"
+                        + "<cvParam accession=\"MS:1000555\" value=\"1\"/>"
+                        + "<cvParam accession=\"MS:1000130\"/>"
+                        + "<precursor><selectedIon>"
+                        + "<cvParam accession=\"MS:1000744\" value=\"166.0863\"/>"
+                        + "<cvParam accession=\"MS:1000999\" value=\"9\"/>"
+                        + "<cvParam accession=\"MS:1000041\" value=\"2\"/>"
+                        + "</selectedIon></precursor>"
+                        + "<binaryDataArray><cvParam accession=\"MS:1000523\"/>"
+                        + "<cvParam accession=\"MS:1000514\"/><binary>"
+                        + mz
+                        + "</binary></binaryDataArray>"
+                        + "<binaryDataArray><cvParam accession=\"MS:1000523\"/>"
+                        + "<cvParam accession=\"MS:1000515\"/><binary>"
+                        + intensity
+                        + "</binary></binaryDataArray>"
+                        + "<binaryDataArray><cvParam accession=\"MS:1000523\"/>"
+                        + "<cvParam accession=\"MS:1000786\"/><binary>"
+                        + mz
+                        + "</binary></binaryDataArray>"
+                        + "</spectrum></mzML>";
+        MsScan scan =
+                SpectrumReader.read(xml.getBytes(StandardCharsets.UTF_8), "cv.mzML")
+                        .scans()
+                        .getFirst();
+        assertEquals(Polarity.POSITIVE, scan.polarity());
+        assertEquals(2, scan.charge());
+        assertEquals(1, scan.mz().length);
+        assertEquals(40, scan.intensity()[0], 1e-6);
+    }
+
+    @Test
+    void anIndexedMzMlHeadDoesNotNeedAnMzMlTag() {
+        String xml =
+                "<indexedmzML><spectrum>"
+                        + "<cvParam accession=\"MS:1000511\" value=\"1\"/>"
+                        + "</spectrum></indexedmzML>";
+        SpectralRun run = SpectrumReader.read(xml.getBytes(StandardCharsets.UTF_8), "i.mzML");
+        assertEquals(FileFormat.MZML, run.format());
+        assertEquals(1, run.scans().size());
+    }
+
+    @Test
+    void mzXmlLittleEndianPeaksAndUnknownDurationLettersAreRead() {
+        String peaks =
+                PeakDecoder.encode(
+                        new double[] {120.0808, 100, 166.0863, 20},
+                        true,
+                        ByteOrder.LITTLE_ENDIAN,
+                        false);
+        String xml =
+                "<?xml version=\"1.0\"?>\n<mzXML>\n<msRun>\n"
+                        + "<scan msLevel=\"2\" retentionTime=\"PT45X\" polarity=\"+\">\n"
+                        + "<precursorMz precursorCharge=\"1\">166.0863</precursorMz>\n"
+                        + "<peaks precision=\"64\" byteOrder=\"little\">"
+                        + peaks
+                        + "</peaks>\n</scan>\n"
+                        + "<scan retentionTime=\"1\" polarity=\"+\"></scan>\n"
+                        + "</msRun>\n</mzXML>";
+        SpectralRun run = SpectrumReader.read(xml.getBytes(StandardCharsets.UTF_8), "le.mzXML");
+        assertEquals(1, run.scans().size());
+        MsScan scan = run.scans().getFirst();
+        assertEquals(0, scan.retentionSeconds(), 0);
+        assertEquals(120.0808, scan.mz()[0], 1e-6);
+        assertEquals(100, scan.intensity()[0], 1e-6);
+    }
+
+    @Test
+    void aPartialGzipSignatureIsNotTreatedAsGzip() {
+        assertEquals(
+                ParseException.Code.NOT_XML,
+                assertThrows(
+                                ParseException.class,
+                                () -> SpectrumReader.read(new byte[] {0x1f}, "one"))
+                        .code());
+        assertEquals(
+                ParseException.Code.NOT_XML,
+                assertThrows(
+                                ParseException.class,
+                                () -> SpectrumReader.read(new byte[] {0x1f, 0x00, '<', 'x'}, "two"))
+                        .code());
+    }
+
+    @Test
     void anMzXmlScanIsRead() {
         String peaks =
                 PeakDecoder.encode(
@@ -181,5 +345,15 @@ class SpectrumReaderTest {
         ParseException error =
                 assertThrows(ParseException.class, () -> SpectrumReader.read(bytes, "x.mzML"));
         assertFalse(error.getMessage().contains("TOP-SECRET"));
+    }
+
+    private static String zlibArray(String accession, double[] values) {
+        return "<binaryDataArray><cvParam accession=\"MS:1000523\"/>"
+                + "<cvParam accession=\"MS:1000574\"/>"
+                + "<cvParam accession=\""
+                + accession
+                + "\"/><binary>"
+                + PeakDecoder.encode(values, true, ByteOrder.LITTLE_ENDIAN, true)
+                + "</binary></binaryDataArray>";
     }
 }
